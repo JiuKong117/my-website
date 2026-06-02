@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>流控大师智能水表监测平台</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="img">
+            <path d="M12 2.5c3.9 4.2 6 7.6 6 10.3a6 6 0 0 1-12 0c0-2.7 2.1-6.1 6-10.3Z"></path>
+            <path d="M8.8 13.2c.7 1.8 1.8 2.8 3.4 2.8 1.1 0 2-.4 2.8-1.2"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">远传水表云端平台</p>
+          <h1>流控大师</h1>
+          <p class="subtitle">智能远传水表云端监测平台</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="time-chip" id="dataWindow">数据窗口 --</div>
+        <div class="status-pill is-loading" id="serviceStatus">
+          <span class="status-dot" aria-hidden="true"></span>
+          连接中
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-shell">
+      <section class="hero-grid" aria-label="设备运行状态">
+        <article class="device-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">设备状态</p>
+              <h2 id="meterId">--</h2>
+            </div>
+            <span class="scenario-badge">实际远传数据</span>
+          </div>
+
+          <div class="device-details">
+            <div>
+              <span>部署位置</span>
+              <strong id="location">--</strong>
+            </div>
+            <div>
+              <span>住户数量</span>
+              <strong id="residents">--</strong>
+            </div>
+            <div>
+              <span>设备来源</span>
+              <strong id="deviceSource">--</strong>
+            </div>
+          </div>
+
+          <div class="signal-strip">
+            <div>
+              <span>平台状态</span>
+              <strong>云端在线</strong>
+            </div>
+            <div>
+              <span>采样周期</span>
+              <strong>31天</strong>
+            </div>
+            <div>
+              <span>数据层</span>
+              <strong>MySQL</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="summary-card">
+          <p class="eyebrow">运行总览</p>
+          <h2>实际远传数据总览</h2>
+          <p class="summary-copy">
+            平台接收现场远传水表上报数据，结合流量、电量、信号强度和上传状态识别倒流、信号弱、通信失败和低电量等运行异常。
+          </p>
+          <div class="summary-metrics">
+            <div>
+              <strong id="rawRows">--</strong>
+              <span>上报记录数</span>
+            </div>
+            <div>
+              <strong id="eventCount">--</strong>
+              <span>检测事件</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="kpi-grid" aria-label="核心指标">
+        <article class="kpi-card kpi-primary">
+          <span>31天累计用水</span>
+          <strong id="totalUsage">--</strong>
+          <small>按实际上报数据统计</small>
+        </article>
+        <article class="kpi-card kpi-danger">
+          <span>异常记录数</span>
+          <strong id="alarmCount">--</strong>
+          <small>由检测规则识别</small>
+        </article>
+        <article class="kpi-card kpi-alert">
+          <span>累计倒流量</span>
+          <strong id="reverseLiter">--</strong>
+          <small>表端倒流记录累计</small>
+        </article>
+        <article class="kpi-card kpi-warning">
+          <span>失败/缺失记录</span>
+          <strong id="retryCount">--</strong>
+          <small>远传链路状态统计</small>
+        </article>
+      </section>
+
+      <section class="chart-grid">
+        <article class="panel chart-panel chart-panel-wide">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">用水走势</p>
+              <h3>实际用水日趋势</h3>
+            </div>
+            <span>2026年1月</span>
+          </div>
+          <div id="dailyChart" class="chart"></div>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">状态反馈</p>
+              <h3>设备状态统计</h3>
+            </div>
+            <span>异常 / 失败 / 缺失</span>
+          </div>
+          <div id="scenarioChart" class="chart"></div>
+        </article>
+      </section>
+
+      <section class="panel chart-panel hourly-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">小时监测</p>
+            <h3>小时级用水与设备状态</h3>
+          </div>
+          <span>用水 / 倒流 / 失败 / 缺失</span>
+        </div>
+        <div id="hourlyChart" class="chart chart-tall"></div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">检测结果</p>
+            <h3>异常检测结果</h3>
+          </div>
+          <span id="eventSummary">--</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>编号</th>
+                <th>类型</th>
+                <th>开始时间</th>
+                <th>结束时间</th>
+                <th>影响行数</th>
+                <th>倒流量(L)</th>
+                <th>置信度</th>
+                <th>检测依据</th>
+              </tr>
+            </thead>
+            <tbody id="eventsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel table-panel records-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">上报明细</p>
+            <h3>异常上报明细</h3>
+          </div>
+          <div class="control-row">
+            <label for="alarmFilter">类型</label>
+            <select id="alarmFilter">
+              <option value="">全部异常</option>
+              <option value="倒流异常">倒流异常</option>
+              <option value="信号弱">信号弱</option>
+              <option value="通信失败">通信失败</option>
+              <option value="低电量">低电量</option>
+            </select>
+          </div>
+        </div>
+        <div class="record-summary" id="recordSummary">正在加载异常上报记录</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>类型</th>
+                <th>流量(L/min)</th>
+                <th>本次用水(L)</th>
+                <th>倒流(L)</th>
+                <th>电量(%)</th>
+                <th>信号(dBm)</th>
+                <th>上传状态</th>
+                <th>数据状态</th>
+              </tr>
+            </thead>
+            <tbody id="recordsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
